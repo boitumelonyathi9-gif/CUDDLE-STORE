@@ -1,0 +1,72 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>CUDDLE Admin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#0b0f1a;color:#fff;padding:14px}
+h2{margin:14px 0 10px}
+input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #333;border-radius:8px;background:#161b2b;color:#fff;font-size:16px}
+button{background:#c9a227;color:#111;font-weight:bold;border:0;border-radius:8px;padding:12px 18px;font-size:15px;margin:4px 4px 4px 0}
+button.r{background:#d33;color:#fff}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+.tabs button{background:#161b2b;color:#fff;white-space:nowrap}.tabs button.on{background:#1747b8}
+.box{background:#161b2b;border-radius:10px;padding:14px;margin-bottom:12px}
+.stats{display:flex;gap:10px}.stats .box{flex:1}.stats b{font-size:22px}
+.row{display:flex;gap:10px;align-items:center}.row img{width:56px;height:70px;object-fit:cover;border-radius:6px}
+canvas{width:100%;height:220px;background:#0b0f1a;border-radius:8px}
+</style></head><body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const app=document.getElementById('app'),V=()=>document.getElementById('v');
+const R=n=>'R'+Number(n||0).toLocaleString('en-ZA',{maximumFractionDigits:0});
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STATUS=['pending','paid','processing','shipped','in_transit','out_for_delivery','delivered','cancelled'];
+const PAID=['paid','processing','shipped','in_transit','out_for_delivery','delivered'];
+async function start(){const{data:{session}}=await sb.auth.getSession();session?panel():login()}
+function login(){app.innerHTML=`<h2>CUDDLE Admin</h2><input id="e" type="email" placeholder="Email"><input id="p" type="password" placeholder="Password"><button id="b">Log in</button><div id="m"></div>`;
+document.getElementById('b').onclick=async()=>{const{error}=await sb.auth.signInWithPassword({email:document.getElementById('e').value.trim(),password:document.getElementById('p').value});error?document.getElementById('m').textContent='Wrong login details':start()}}
+function panel(tab='dash'){
+app.innerHTML=`<div class="tabs">${[['dash','Dashboard'],['orders','Orders'],['prods','Products'],['add','Add product']].map(t=>`<button class="${t[0]===tab?'on':''}" onclick="panel('${t[0]}')">${t[1]}</button>`).join('')}<button onclick="sb.auth.signOut().then(start)">Log out</button></div><div id="v"></div>`;
+({dash,orders,prods,add})[tab]()}
+async function dash(days=30){
+const from=new Date(Date.now()-days*864e5).toISOString();
+const{data}=await sb.from('orders').select('total,status,created_at').gte('created_at',from);
+const o=data||[],paid=o.filter(x=>PAID.includes(x.status)),sum=paid.reduce((a,x)=>a+Number(x.total),0);
+V().innerHTML=`${[7,30,90].map(d=>`<button style="${d===days?'':'opacity:.5'}" onclick="dash(${d})">${d} days</button>`).join('')}
+<div class="stats"><div class="box">Total sales<br><b>${R(sum)}</b></div><div class="box">Orders<br><b>${o.length}</b></div><div class="box">Paid<br><b>${paid.length}</b></div></div><div class="box"><canvas id="c"></canvas></div>`;
+const b=Array(days).fill(0);
+paid.forEach(x=>{const i=days-1-Math.floor((Date.now()-new Date(x.created_at))/864e5);if(i>=0&&i<days)b[i]+=Number(x.total)});
+const c=document.getElementById('c'),w=c.width=c.clientWidth*2,h=c.height=440,g=c.getContext('2d'),max=Math.max(...b,100);
+g.strokeStyle='#333';g.fillStyle='#888';g.font='22px Arial';g.lineWidth=2;
+for(let i=0;i<=3;i++){const y=h-30-(h-60)*i/3;g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();g.fillText(R(max*i/3),4,y-6)}
+g.strokeStyle='#6fa8ff';g.lineWidth=4;g.beginPath();
+b.forEach((n,i)=>{const px=i*(w-10)/(days-1||1),py=h-30-(h-60)*n/max;i?g.lineTo(px,py):g.moveTo(px,py)});g.stroke()}
+async function orders(){
+const{data}=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(50);
+V().innerHTML=(data||[]).map(o=>`<div class="box"><b>${E(o.order_no)}</b> · ${R(o.total)}<br>${E(o.name)} · ${E(o.phone)}<br><small>${E(o.address)}<br>${(o.items||[]).map(i=>`${E(i.name)} ${E(i.size||'')} ${E(i.color||'')} ×${i.qty}`).join('<br>')}</small>
+<select id="s${o.id}">${STATUS.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select>
+<input id="t${o.id}" placeholder="Tracking number" value="${E(o.tracking)}"><input id="c${o.id}" placeholder="CJ order reference" value="${E(o.cj_ref)}"><button onclick="saveO('${o.id}')">Save</button></div>`).join('')||'<div class="box">No orders yet.</div>'}
+async function saveO(id){const{error}=await sb.from('orders').update({status:document.getElementById('s'+id).value,tracking:document.getElementById('t'+id).value.trim(),cj_ref:document.getElementById('c'+id).value.trim()}).eq('id',id);alert(error?'Error: '+error.message:'Saved')}
+async function prods(){
+const{data}=await sb.from('products').select('*').order('created_at',{ascending:false});
+V().innerHTML=(data||[]).map(p=>`<div class="box row"><img src="${E(p.images&&p.images[0])}"><div style="flex:1">${E(p.name)}<br>${R(p.price)} · ${E(p.category)}<br>${p.in_stock?'In stock':'Hidden'}</div><div><button onclick="price('${p.id}')">Price</button><button onclick="stock('${p.id}',${!p.in_stock})">${p.in_stock?'Hide':'Show'}</button><button class="r" onclick="del('${p.id}')">Delete</button></div></div>`).join('')||'<div class="box">No products yet.</div>'}
+async function price(id){const n=prompt('New price (R)');if(n&&!isNaN(n)){await sb.from('products').update({price:Number(n)}).eq('id',id);prods()}}
+async function stock(id,s){await sb.from('products').update({in_stock:s}).eq('id',id);prods()}
+async function del(id){if(confirm('Delete this product?')){await sb.from('products').delete().eq('id',id);prods()}}
+function add(){
+V().innerHTML=`<div class="box"><input id="n" placeholder="Product name"><textarea id="d" rows="3" placeholder="Description"></textarea><input id="p" type="number" placeholder="Selling price (R)"><select id="c"><option>Hoodies</option><option>T-shirts</option><option>Tracksuits</option></select><input id="sz" placeholder="Sizes, separated by commas (S,M,L,XL)"><input id="cl" placeholder="Colours, separated by commas (Black,Green)"><input id="f" type="file" accept="image/*" multiple><button id="pub">Publish</button><div id="m"></div></div>`;
+document.getElementById('pub').onclick=async()=>{
+ const g=x=>document.getElementById(x).value.trim(),files=[...document.getElementById('f').files],m=document.getElementById('m');
+ if(!g('n')||!g('p')||!files.length)return alert('Add a name, price and at least one photo');
+ m.textContent='Uploading...';const urls=[],folder=crypto.randomUUID();
+ for(const[i,f]of files.entries()){
+  const path=`${folder}/${i}-${f.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
+  const{error}=await sb.storage.from('products').upload(path,f);
+  if(error){m.textContent='Upload failed: '+error.message;return}
+  urls.push(sb.storage.from('products').getPublicUrl(path).data.publicUrl)}
+ const list=s=>g(s).split(',').map(x=>x.trim()).filter(Boolean);
+ const{error}=await sb.from('products').insert({name:g('n'),description:g('d'),price:Number(g('p')),category:g('c'),sizes:list('sz'),colors:list('cl'),images:urls,in_stock:true});
+ m.textContent=error?'Error: '+error.message:'Published! It is now in your shop.'}}
+start();
+</script></body></html>
