@@ -46,7 +46,7 @@ async function orders(){
 const{data}=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(50);
 V().innerHTML=(data||[]).map(o=>`<div class="box"><b>${E(o.order_no)}</b> · ${R(o.total)}<br>${E(o.name)} · ${E(o.phone)}<br><small>${E(o.address)}<br>${(o.items||[]).map(i=>`${E(i.name)} ${E(i.size||'')} ${E(i.color||'')} ×${i.qty}`).join('<br>')}</small>
 <select id="s${o.id}">${STATUS.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select>
-<input id="t${o.id}" placeholder="Tracking number" value="${E(o.tracking)}"><input id="c${o.id}" placeholder="CJ order reference" value="${E(o.cj_ref)}"><button onclick="saveO('${o.id}')">Save</button></div>`).join('')||'<div class="box">No orders yet.</div>'}
+<input id="t${o.id}" placeholder="Tracking number" value="${E(o.tracking)}"><input id="c${o.id}" placeholder="Supplier order reference" value="${E(o.cj_ref)}"><button onclick="saveO('${o.id}')">Save</button></div>`).join('')||'<div class="box">No orders yet.</div>'}
 async function saveO(id){const{error}=await sb.from('orders').update({status:document.getElementById('s'+id).value,tracking:document.getElementById('t'+id).value.trim(),cj_ref:document.getElementById('c'+id).value.trim()}).eq('id',id);alert(error?'Error: '+error.message:'Saved')}
 async function prods(){
 const{data}=await sb.from('products').select('*').order('created_at',{ascending:false});
@@ -55,7 +55,9 @@ async function price(id){const n=prompt('New price (R)');if(n&&!isNaN(n)){await 
 async function stock(id,s){await sb.from('products').update({in_stock:s}).eq('id',id);prods()}
 async function del(id){if(confirm('Delete this product?')){await sb.from('products').delete().eq('id',id);prods()}}
 function add(){
-V().innerHTML=`<div class="box"><input id="n" placeholder="Product name"><textarea id="d" rows="3" placeholder="Description"></textarea><input id="p" type="number" placeholder="Selling price (R)"><select id="c"><option>Hoodies</option><option>T-shirts</option><option>Tracksuits</option></select><input id="sz" placeholder="Sizes, separated by commas (S,M,L,XL)"><input id="cl" placeholder="Colours, separated by commas (Black,Green)"><input id="f" type="file" accept="image/*" multiple><button id="pub">Publish</button><div id="m"></div></div>`;
+V().innerHTML=`<div class="box"><input id="n" placeholder="Product name"><textarea id="d" rows="3" placeholder="Description"></textarea><input id="p" type="number" placeholder="Selling price (R)"><select id="dp">${Object.keys(CATS).map(d=>`<option>${E(d)}</option>`).join('')}</select><select id="c"></select><input id="sz" placeholder="Sizes, separated by commas (S,M,L,XL) - optional"><input id="cl" placeholder="Colours, separated by commas (Black,Green) - optional"><input id="f" type="file" accept="image/*" multiple><button id="pub">Publish</button><div id="m"></div></div>`;
+const fill=()=>{const s=CATS[document.getElementById('dp').value]||[],c=document.getElementById('c');c.innerHTML=s.map(x=>`<option>${E(x)}</option>`).join('');c.style.display=s.length?'':'none'};
+document.getElementById('dp').onchange=fill;fill();
 document.getElementById('pub').onclick=async()=>{
  const g=x=>document.getElementById(x).value.trim(),files=[...document.getElementById('f').files],m=document.getElementById('m');
  if(!g('n')||!g('p')||!files.length)return alert('Add a name, price and at least one photo');
@@ -65,8 +67,8 @@ document.getElementById('pub').onclick=async()=>{
   const{error}=await sb.storage.from('products').upload(path,f);
   if(error){m.textContent='Upload failed: '+error.message;return}
   urls.push(sb.storage.from('products').getPublicUrl(path).data.publicUrl)}
- const list=s=>g(s).split(',').map(x=>x.trim()).filter(Boolean);
- const{error}=await sb.from('products').insert({name:g('n'),description:g('d'),price:Number(g('p')),category:g('c'),sizes:list('sz'),colors:list('cl'),images:urls,in_stock:true});
+ const list=s=>g(s).split(',').map(x=>x.trim()).filter(Boolean),dp=g('dp'),sub=g('c');
+ const{error}=await sb.from('products').insert({name:g('n'),description:g('d'),price:Number(g('p')),category:sub?dp+' - '+sub:dp,sizes:list('sz'),colors:list('cl'),images:urls,in_stock:true});
  m.textContent=error?'Error: '+error.message:'Published! It is now in your shop.'}}
 start();
 </script></body></html>
