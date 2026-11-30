@@ -5,7 +5,7 @@ body{font-family:Arial,sans-serif;background:#fff;color:#111}
 a{color:inherit;text-decoration:none}
 header{position:sticky;top:0;z-index:9;background:#111;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:2px solid #c9a227}
 header b{letter-spacing:4px;font-size:20px}
-nav{display:flex;gap:16px;font-size:14px;overflow-x:auto;background:#1747b8;color:#fff;padding:10px 16px;white-space:nowrap}
+nav{display:flex;gap:18px;font-size:14px;overflow-x:auto;background:#1747b8;color:#fff;padding:10px 16px;white-space:nowrap}
 main{max-width:900px;margin:auto;padding:16px;min-height:70vh}
 .hero{background:#1747b8;color:#fff;text-align:center;padding:20px;border-radius:10px;margin-bottom:20px}
 .hero img{width:100%;max-width:380px;border-radius:8px}
@@ -29,7 +29,7 @@ footer{background:#111;color:#aaa;text-align:center;padding:22px;font-size:13px}
 .msg{background:#f3f6ff;border-radius:8px;padding:14px;margin:12px 0}
 </style></head><body>
 <header><a href="#/"><b>CUDDLE</b></a><a href="#/cart">🛒 <span id="cc">0</span></a></header>
-<nav><a href="#/">Home</a><a href="#/shop/">Shop</a><a href="#/shop/Hoodies">Hoodies</a><a href="#/shop/T-shirts">T-shirts</a><a href="#/shop/Tracksuits">Tracksuits</a><a href="#/track">Track order</a><a href="#/info">Help</a></nav>
+<nav id="nav"></nav>
 <main id="app"></main>
 <footer>Comfort. Confidence. Resilience. · Beyond Limits.<br>© CUDDLE</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -40,9 +40,15 @@ const app=document.getElementById('app');
 let cart=JSON.parse(localStorage.getItem('cart')||'[]');
 const R=n=>'R'+Number(n).toFixed(2);
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const U=s=>'#/shop/'+encodeURIComponent(s);
+document.getElementById('nav').innerHTML='<a href="#/">Home</a>'+Object.keys(CATS).map(d=>`<a href="${U(d)}">${E(d)}</a>`).join('')+'<a href="#/track">Track order</a><a href="#/info">Help</a>';
 function save(){localStorage.setItem('cart',JSON.stringify(cart));document.getElementById('cc').textContent=cart.reduce((a,i)=>a+i.qty,0)}
-async function getProducts(cat){let q=sb.from('products').select('*').eq('in_stock',true).order('created_at',{ascending:false});if(cat)q=q.eq('category',cat);const{data}=await q;return data||[]}
+async function getProducts(cat){let q=sb.from('products').select('*').eq('in_stock',true).order('created_at',{ascending:false});
+if(cat)q=CATS[cat]?q.like('category',cat+'%'):q.eq('category',cat);
+const{data}=await q;return data||[]}
 const card=p=>`<a class="card" href="#/product/${p.id}"><img src="${E(p.images&&p.images[0])}" alt=""><div class="n">${E(p.name)}</div><div class="p">${R(p.price)}</div></a>`;
+function chipsFor(sel){const d=sel.split(' - ')[0];
+return `<a class="chip ${sel===d?'on':''}" href="${U(d)}">All ${E(d)}</a>`+(CATS[d]||[]).map(s=>{const v=d+' - '+s;return `<a class="chip ${v===sel?'on':''}" href="${U(v)}">${E(s)}</a>`}).join('')}
 
 async function route(){
  const[,page,arg]=location.hash.split('/');window.scrollTo(0,0);
@@ -59,10 +65,11 @@ async function route(){
 }
 async function home(){const ps=await getProducts();
 app.innerHTML=`<div class="hero"><img src="logo.jpg" alt="CUDDLE"><h2>Beyond Limits.</h2><a class="btn" href="#/shop/">Shop Now</a></div>
-<h2>Shop by category</h2><a class="chip" href="#/shop/Hoodies">Hoodies</a><a class="chip" href="#/shop/T-shirts">T-shirts</a><a class="chip" href="#/shop/Tracksuits">Tracksuits</a>
+<h2>Shop by section</h2>${Object.keys(CATS).map(d=>`<a class="chip" href="${U(d)}">${E(d)}</a>`).join('')}
 <h2>New arrivals</h2>${ps.length?`<div class="grid">${ps.slice(0,8).map(card).join('')}</div>`:'<div class="msg">New products coming soon.</div>'}`}
 async function shop(cat){const ps=await getProducts(cat);
-app.innerHTML=`<h2>${E(cat||'All products')}</h2>${['','Hoodies','T-shirts','Tracksuits'].map(c=>`<a class="chip ${c===cat?'on':''}" href="#/shop/${c}">${c||'All'}</a>`).join('')}<input id="s" placeholder="Search..."><div class="grid" id="g">${ps.map(card).join('')||'<div class="msg">No products yet.</div>'}</div>`;
+const chips=cat?chipsFor(cat):Object.keys(CATS).map(d=>`<a class="chip" href="${U(d)}">${E(d)}</a>`).join('');
+app.innerHTML=`<h2>${E(cat||'All products')}</h2>${chips}<input id="s" placeholder="Search..."><div class="grid" id="g">${ps.map(card).join('')||'<div class="msg">No products yet.</div>'}</div>`;
 document.getElementById('s').oninput=e=>{const t=e.target.value.toLowerCase();document.getElementById('g').innerHTML=ps.filter(p=>p.name.toLowerCase().includes(t)).map(card).join('')}}
 async function product(pid){const{data:p}=await sb.from('products').select('*').eq('id',pid).single();
 if(!p){app.innerHTML='<div class="msg">Product not found.</div>';return}
@@ -111,6 +118,6 @@ document.getElementById('go').onclick=async()=>{
  if(error||!x){r.innerHTML='<div class="msg">Order not found. Check your details.</div>';return}
  const at=S.indexOf(x.status);
  r.innerHTML=`<h3>Order ${E(x.order_no)}</h3>`+S.map((s,i)=>`<div class="row"><span>${i<=at?'✅':'⬜'}</span><span>${s.replace(/_/g,' ')}</span></div>`).join('')+(x.tracking?`<div class="msg">Tracking number: <b>${E(x.tracking)}</b></div>`:'')}}
-function info(){app.innerHTML=`<h2>About CUDDLE</h2><p>Hoodies, T-shirts and tracksuits. Comfort. Confidence. Resilience. Beyond limits.</p><h2>Delivery</h2><p>Delivery fees are shown before you pay. A tracking number is added once your order ships.</p><h2>Returns and refunds</h2><p>Contact us if there is a problem with your order.</p><h2>Privacy</h2><p>We only use your details to process and deliver your order.</p><h2>Contact</h2><p>Email: add your support email here.</p>`}
+function info(){app.innerHTML=`<h2>About CUDDLE</h2><p>Fashion for women and men, plus accessories and jewellery. Comfort. Confidence. Resilience. Beyond limits.</p><h2>Delivery</h2><p>Orders ship from overseas partner warehouses. Delivery fees are shown before you pay, and import duties may apply. A tracking number is added once your order ships.</p><h2>Returns and refunds</h2><p>Contact us if there is a problem with your order.</p><h2>Privacy</h2><p>We only use your details to process and deliver your order.</p><h2>Contact</h2><p>Email: add your support email here.</p>`}
 addEventListener('hashchange',route);save();route();
 </script></body></html>
