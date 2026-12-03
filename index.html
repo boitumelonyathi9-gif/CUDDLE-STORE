@@ -41,7 +41,7 @@ let cart=JSON.parse(localStorage.getItem('cart')||'[]');
 const R=n=>'R'+Number(n).toFixed(2);
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const U=s=>'#/shop/'+encodeURIComponent(s);
-document.getElementById('nav').innerHTML='<a href="#/">Home</a>'+Object.keys(CATS).map(d=>`<a href="${U(d)}">${E(d)}</a>`).join('')+'<a href="#/track">Track order</a><a href="#/info">Help</a>';
+document.getElementById('nav').innerHTML='<a href="#/">Home</a>'+Object.keys(CATS).map(d=>`<a href="${U(d)}">${E(d)}</a>`).join('')+'<a href="#/info">Help</a>';
 function save(){localStorage.setItem('cart',JSON.stringify(cart));document.getElementById('cc').textContent=cart.reduce((a,i)=>a+i.qty,0)}
 async function getProducts(cat){let q=sb.from('products').select('*').eq('in_stock',true).order('created_at',{ascending:false});
 if(cat)q=CATS[cat]?q.like('category',cat+'%'):q.eq('category',cat);
@@ -58,7 +58,6 @@ async function route(){
   if(page==='product')return await product(arg);
   if(page==='cart')return cartView();
   if(page==='checkout')return checkout();
-  if(page==='track')return track();
   if(page==='info')return info();
   await home();
  }catch(e){app.innerHTML='<div class="msg">Something went wrong. Please refresh.</div>'}
@@ -110,14 +109,6 @@ document.getElementById('pay').onclick=async()=>{
   document.body.appendChild(f);f.submit();
  }catch(e){document.getElementById('m').innerHTML=`<div class="msg">Order <b>${no}</b> received. Online payment is not switched on yet.</div>`}
 }}
-function track(){
-app.innerHTML=`<h2>Track your order</h2><input id="o" placeholder="Order number (e.g. CS12345)"><input id="e" placeholder="Email used at checkout" type="email"><button class="btn" id="go">Track</button><div id="r"></div>`;
-document.getElementById('go').onclick=async()=>{
- const{data,error}=await sb.rpc('track_order',{p_order_no:document.getElementById('o').value.trim().toUpperCase(),p_email:document.getElementById('e').value.trim()});
- const S=['pending','paid','processing','shipped','in_transit','out_for_delivery','delivered'],x=data&&data[0],r=document.getElementById('r');
- if(error||!x){r.innerHTML='<div class="msg">Order not found. Check your details.</div>';return}
- const at=S.indexOf(x.status);
- r.innerHTML=`<h3>Order ${E(x.order_no)}</h3>`+S.map((s,i)=>`<div class="row"><span>${i<=at?'✅':'⬜'}</span><span>${s.replace(/_/g,' ')}</span></div>`).join('')+(x.tracking?`<div class="msg">Tracking number: <b>${E(x.tracking)}</b></div>`:'')}}
 function info(){app.innerHTML=`<h2>About CUDDLE</h2><p>Fashion for women and men, plus accessories and jewellery. Comfort. Confidence. Resilience. Beyond limits.</p><h2>Delivery</h2><p>Orders ship from overseas partner warehouses. Delivery fees are shown before you pay, and import duties may apply. A tracking number is added once your order ships.</p><h2>Returns and refunds</h2><p>Contact us if there is a problem with your order.</p><h2>Privacy</h2><p>We only use your details to process and deliver your order.</p><h2>Contact</h2><p>Email: add your support email here.</p>`}
 addEventListener('hashchange',route);save();route();
 </script></body></html>
