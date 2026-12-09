@@ -147,10 +147,133 @@ async function route(){
   await home();
  }catch(e){app.innerHTML='<div class="msg">Something went wrong. Please refresh.</div>'}
 }
-async function home(){const ps=await getProducts();
-app.innerHTML=`<div class="hero"><img src="logo.jpg" alt="CUDDLE"><h2>Beyond Limits.</h2><a class="btn" href="#/shop/">Shop Now</a></div>
-<h2>Shop by section</h2>${Object.keys(CATS).map(d=>`<a class="chip" href="${U(d)}">${E(d)}</a>`).join('')}
-<h2>New arrivals</h2>${ps.length?`<div class="grid">${ps.slice(0,8).map(card).join('')}</div>`:'<div class="msg">New products coming soon.</div>'}`}
+async function home(){
+  const ps=await getProducts();
+
+  app.innerHTML=`
+  <style>
+    .home-hero{
+      background:#eee9dd;
+      padding:55px 7%;
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:25px;
+      align-items:center;
+      min-height:350px;
+      margin-bottom:38px;
+    }
+    .home-hero__eyebrow{
+      font-size:11px;
+      letter-spacing:3px;
+      text-transform:uppercase;
+      color:#8b795c;
+    }
+    .home-hero h1{
+      font-family:Georgia,serif;
+      font-size:clamp(42px,7vw,76px);
+      line-height:1.05;
+      font-weight:400;
+      letter-spacing:-2px;
+      margin:20px 0;
+    }
+    .home-hero h1 em{
+      color:#9a8052;
+      font-weight:400;
+    }
+    .home-hero__description{
+      font-size:15px;
+      line-height:1.8;
+      max-width:390px;
+      color:#625b50;
+    }
+    .home-hero__mark{
+      background:#ded5c4;
+      min-height:250px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      color:#574a37;
+    }
+    .home-hero__mark span{
+      font-family:Georgia,serif;
+      font-size:170px;
+      line-height:1;
+    }
+    .home-hero__mark small{
+      font-size:9px;
+      letter-spacing:3px;
+      text-align:center;
+    }
+    .home-categories{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-bottom:38px;
+    }
+    .home-arrivals{
+      margin-top:35px;
+    }
+    .home-arrivals-intro{
+      color:#766b5d;
+      font-size:14px;
+      line-height:1.7;
+      margin-bottom:20px;
+    }
+    @media(max-width:699px){
+      .home-hero{
+        grid-template-columns:1fr;
+        padding:38px 24px;
+        gap:25px;
+      }
+      .home-hero__mark{
+        min-height:180px;
+      }
+      .home-hero__mark span{
+        font-size:120px;
+      }
+    }
+  </style>
+
+  <section class="home-hero">
+    <div>
+      <div class="home-hero__eyebrow">
+        THE CUDDLE EXPERIENCE
+      </div>
+      <h1>Beyond the<br><em>limits.</em></h1>
+      <p class="home-hero__description">
+        Comfort. Confidence. Resilience.
+        Fashion is more than what you wear.
+        It is an expression of who you are.
+      </p>
+      <a class="btn" href="#/shop">Explore the collection</a>
+    </div>
+
+    <div class="home-hero__mark">
+      <span>C</span>
+      <small>COMFORT · CONFIDENCE · RESILIENCE</small>
+    </div>
+  </section>
+
+  <h2>Shop by section</h2>
+  <div class="home-categories">
+    ${Object.keys(CATS).map(d=>
+      `<a class="chip" href="#/${U(d)}">${E(d)}</a>`
+    ).join('')}
+  </div>
+
+  <section class="home-arrivals">
+    <h2>New arrivals</h2>
+    <p class="home-arrivals-intro">
+      Discover the latest pieces selected for the CUDDLE collection.
+    </p>
+    ${ps.length?
+      `<div class="grid">${ps.slice(0,8).map(card).join('')}</div>`:
+      '<div class="msg">New products coming soon.</div>'
+    }
+  </section>
+  `;
+}
 async function shop(cat){const ps=await getProducts(cat);
 const chips=cat?chipsFor(cat):Object.keys(CATS).map(d=>`<a class="chip" href="${U(d)}">${E(d)}</a>`).join('');
 app.innerHTML=`<h2>${E(cat||'All products')}</h2>${chips}<input id="s" placeholder="Search..."><div class="grid" id="g">${ps.map(card).join('')||'<div class="msg">No products yet.</div>'}</div>`;
