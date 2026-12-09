@@ -147,7 +147,6 @@ async function route(){
   await home();
  }catch(e){app.innerHTML='<div class="msg">Something went wrong. Please refresh.</div>'}
 }
-
 async function home(){
   const ps=await getProducts();
   app.innerHTML=`
