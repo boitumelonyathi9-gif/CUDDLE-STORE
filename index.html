@@ -147,133 +147,95 @@ async function route(){
   await home();
  }catch(e){app.innerHTML='<div class="msg">Something went wrong. Please refresh.</div>'}
 }
+
 async function home(){
   const ps=await getProducts();
-
   app.innerHTML=`
   <style>
-    .home-hero{
-      background:#eee9dd;
-      padding:55px 7%;
-      display:grid;
-      grid-template-columns:1.2fr .8fr;
-      gap:25px;
-      align-items:center;
-      min-height:350px;
-      margin-bottom:38px;
-    }
-    .home-hero__eyebrow{
-      font-size:11px;
-      letter-spacing:3px;
-      text-transform:uppercase;
-      color:#8b795c;
-    }
-    .home-hero h1{
-      font-family:Georgia,serif;
-      font-size:clamp(42px,7vw,76px);
-      line-height:1.05;
-      font-weight:400;
-      letter-spacing:-2px;
-      margin:20px 0;
-    }
-    .home-hero h1 em{
-      color:#9a8052;
-      font-weight:400;
-    }
-    .home-hero__description{
-      font-size:15px;
-      line-height:1.8;
-      max-width:390px;
-      color:#625b50;
-    }
-    .home-hero__mark{
-      background:#ded5c4;
-      min-height:250px;
-      display:flex;
-      flex-direction:column;
-      align-items:center;
-      justify-content:center;
-      color:#574a37;
-    }
-    .home-hero__mark span{
-      font-family:Georgia,serif;
-      font-size:170px;
-      line-height:1;
-    }
-    .home-hero__mark small{
-      font-size:9px;
-      letter-spacing:3px;
-      text-align:center;
-    }
-    .home-categories{
-      display:flex;
-      flex-wrap:wrap;
-      gap:10px;
-      margin-bottom:38px;
-    }
-    .home-arrivals{
-      margin-top:35px;
-    }
-    .home-arrivals-intro{
-      color:#766b5d;
-      font-size:14px;
-      line-height:1.7;
-      margin-bottom:20px;
-    }
+    .cuddle-home{background:#eee8dc;color:#292725}
+    .cuddle-hero{background:#292725;color:#f2e9dc;padding:48px 7%;position:relative;overflow:hidden;min-height:390px;display:flex;align-items:center}
+    .cuddle-hero:after{content:"C";position:absolute;right:5%;top:0;font-family:Georgia,serif;font-size:clamp(240px,38vw,440px);line-height:1;color:rgba(255,255,255,.045);pointer-events:none}
+    .cuddle-hero-content{position:relative;z-index:1;max-width:700px}
+    .cuddle-kicker{font-size:10px;letter-spacing:4px;color:#c6a66d;font-weight:600}
+    .cuddle-hero h1{font-family:Georgia,serif;font-size:clamp(48px,9vw,94px);font-weight:400;line-height:.98;letter-spacing:-3px;margin:24px 0}
+    .cuddle-hero h1 span{color:#c6a66d;font-style:italic}
+    .cuddle-hero p{font-size:14px;line-height:1.9;color:#ded4c5;max-width:390px}
+    .cuddle-hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:27px}
+    .cuddle-button{display:inline-block;padding:14px 22px;background:#c6a66d;color:#292725;text-decoration:none;font-size:10px;font-weight:700;letter-spacing:1.5px}
+    .cuddle-button-outline{border:1px solid #c6a66d;color:#f2e9dc;background:transparent}
+    .cuddle-strip{background:#563b2d;color:#f2e9dc;padding:17px 7%;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:10px;letter-spacing:2px}
+    .cuddle-section{padding:42px 6%}
+    .cuddle-section-heading{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:22px}
+    .cuddle-section-heading h2{font-family:Georgia,serif;font-size:clamp(27px,5vw,42px);font-weight:400;margin:0}
+    .cuddle-section-heading p{font-size:11px;letter-spacing:1px;color:#776b5e;margin:0}
+    .cuddle-category-list{display:flex;flex-wrap:wrap;gap:10px}
+    .cuddle-category-list a{display:inline-block;text-decoration:none;color:#563b2d;border:1px solid #b8a995;padding:13px 19px;font-size:11px;letter-spacing:1px}
+    .cuddle-category-list a:hover{background:#563b2d;color:#fff}
+    .cuddle-arrivals{background:#e4dbcd}
+    .cuddle-arrivals .grid{gap:15px}
+    .cuddle-brand-story{background:#563b2d;color:#f2e9dc;padding:48px 7%;text-align:center}
+    .cuddle-brand-story h2{font-family:Georgia,serif;font-size:clamp(32px,6vw,55px);font-weight:400;margin:15px 0}
+    .cuddle-brand-story p{font-size:13px;line-height:1.9;max-width:520px;margin:0 auto;color:#e3d7c7}
     @media(max-width:699px){
-      .home-hero{
-        grid-template-columns:1fr;
-        padding:38px 24px;
-        gap:25px;
-      }
-      .home-hero__mark{
-        min-height:180px;
-      }
-      .home-hero__mark span{
-        font-size:120px;
-      }
+      .cuddle-hero{min-height:390px;padding:45px 24px}
+      .cuddle-hero h1{font-size:54px;letter-spacing:-2px}
+      .cuddle-hero:after{font-size:260px;right:-5%;top:55px}
+      .cuddle-strip{justify-content:center;text-align:center;font-size:9px}
+      .cuddle-section{padding:34px 20px}
+      .cuddle-section-heading{align-items:start;flex-direction:column}
+      .cuddle-category-list a{padding:12px 14px}
+      .cuddle-brand-story{padding:40px 24px}
     }
   </style>
-
-  <section class="home-hero">
-    <div>
-      <div class="home-hero__eyebrow">
-        THE CUDDLE EXPERIENCE
+  <main class="cuddle-home">
+    <section class="cuddle-hero">
+      <div class="cuddle-hero-content">
+        <div class="cuddle-kicker">THE CUDDLE EDITORIAL · STREETWEAR</div>
+        <h1>BEYOND<br>THE <span>LIMITS.</span></h1>
+        <p>Comfort. Confidence. Resilience. Fashion is more than what you wear. It is an expression of who you are.</p>
+        <div class="cuddle-hero-actions">
+          <a class="cuddle-button" href="#/shop">EXPLORE THE COLLECTION</a>
+          <a class="cuddle-button cuddle-button-outline" href="#/shop">DISCOVER CUDDLE</a>
+        </div>
       </div>
-      <h1>Beyond the<br><em>limits.</em></h1>
-      <p class="home-hero__description">
-        Comfort. Confidence. Resilience.
-        Fashion is more than what you wear.
-        It is an expression of who you are.
-      </p>
-      <a class="btn" href="#/shop">Explore the collection</a>
+    </section>
+    <div class="cuddle-strip">
+      <span>COMFORT</span>
+      <span>CONFIDENCE</span>
+      <span>RESILIENCE</span>
+      <span>BEYOND THE LIMITS</span>
     </div>
-
-    <div class="home-hero__mark">
-      <span>C</span>
-      <small>COMFORT · CONFIDENCE · RESILIENCE</small>
-    </div>
-  </section>
-
-  <h2>Shop by section</h2>
-  <div class="home-categories">
-    ${Object.keys(CATS).map(d=>
-      `<a class="chip" href="#/${U(d)}">${E(d)}</a>`
-    ).join('')}
-  </div>
-
-  <section class="home-arrivals">
-    <h2>New arrivals</h2>
-    <p class="home-arrivals-intro">
-      Discover the latest pieces selected for the CUDDLE collection.
-    </p>
-    ${ps.length?
-      `<div class="grid">${ps.slice(0,8).map(card).join('')}</div>`:
-      '<div class="msg">New products coming soon.</div>'
-    }
-  </section>
+    <section class="cuddle-section">
+      <div class="cuddle-section-heading">
+        <div>
+          <p>FIND YOUR EXPRESSION</p>
+          <h2>Shop by section</h2>
+        </div>
+        <p>EXPLORE CUDDLE</p>
+      </div>
+      <div class="cuddle-category-list">
+        ${Object.keys(CATS).map(d=>`<a href="#/${U(d)}">${E(d)}</a>`).join('')}
+      </div>
+    </section>
+    <section class="cuddle-section cuddle-arrivals">
+      <div class="cuddle-section-heading">
+        <div>
+          <p>CURATED FOR YOUR EXPRESSION</p>
+          <h2>New arrivals</h2>
+        </div>
+        <a class="cuddle-button" href="#/shop">VIEW ALL</a>
+      </div>
+      ${ps.length?`<div class="grid">${ps.slice(0,8).map(card).join('')}</div>`:'<div class="msg">New products coming soon.</div>'}
+    </section>
+    <section class="cuddle-brand-story">
+      <div class="cuddle-kicker">THE CUDDLE PHILOSOPHY</div>
+      <h2>More than what you wear.</h2>
+      <p>We believe there is more within us than the limits placed around us. CUDDLE represents comfort, confidence and resilience. Your expression. Your journey. Beyond the limits.</p>
+    </section>
+  </main>
   `;
 }
+
 async function shop(cat){const ps=await getProducts(cat);
 const chips=cat?chipsFor(cat):Object.keys(CATS).map(d=>`<a class="chip" href="${U(d)}">${E(d)}</a>`).join('');
 app.innerHTML=`<h2>${E(cat||'All products')}</h2>${chips}<input id="s" placeholder="Search..."><div class="grid" id="g">${ps.map(card).join('')||'<div class="msg">No products yet.</div>'}</div>`;
