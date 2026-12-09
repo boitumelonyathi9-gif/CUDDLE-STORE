@@ -235,7 +235,6 @@ async function home(){
   </main>
   `;
 }
-
 async function shop(cat){const ps=await getProducts(cat);
 const chips=cat?chipsFor(cat):Object.keys(CATS).map(d=>`<a class="chip" href="${U(d)}">${E(d)}</a>`).join('');
 app.innerHTML=`<h2>${E(cat||'All products')}</h2>${chips}<input id="s" placeholder="Search..."><div class="grid" id="g">${ps.map(card).join('')||'<div class="msg">No products yet.</div>'}</div>`;
