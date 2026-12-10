@@ -201,7 +201,58 @@ async function home(){
     padding: 28px 16px;
   }
 }
-  </style>
+  
+/* CUDDLE — CINEMATIC PHOTO HERO UPGRADE */
+
+.cuddle-hero {
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(20, 15, 12, 0.72) 0%,
+      rgba(20, 15, 12, 0.35) 48%,
+      rgba(20, 15, 12, 0.05) 100%
+    ),
+    url("https://raw.githubusercontent.com/boitumelonyathi9-gif/CUDDLE-STORE/refs/heads/main/file_000000009e5082109150cf90f72ff6c7.png");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  min-height: 680px;
+  padding: 70px 7%;
+  display: flex;
+  align-items: flex-end;
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.cuddle-hero:after {
+  display: none;
+}
+
+.cuddle-hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 650px;
+}
+
+.cuddle-hero h1 {
+  color: #fff;
+}
+
+.cuddle-hero p {
+  color: #f2e9dc;
+}
+
+@media (max-width: 699px) {
+  .cuddle-hero {
+    min-height: 600px;
+    padding: 45px 24px;
+    background-position: 55% center;
+  }
+}
+</style>
   <main class="cuddle-home">
     <section class="cuddle-hero">
       <div class="cuddle-hero-content">
