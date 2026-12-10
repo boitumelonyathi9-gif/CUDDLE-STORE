@@ -213,11 +213,9 @@ async function home(){
       rgba(20, 15, 12, 0.05) 100%
     ),
     url("https://raw.githubusercontent.com/boitumelonyathi9-gif/CUDDLE-STORE/refs/heads/main/file_000000009e5082109150cf90f72ff6c7.png");
-
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-
   min-height: 680px;
   padding: 70px 7%;
   display: flex;
@@ -226,25 +224,20 @@ async function home(){
   overflow: hidden;
   box-sizing: border-box;
 }
-
 .cuddle-hero:after {
   display: none;
 }
-
 .cuddle-hero-content {
   position: relative;
   z-index: 2;
   max-width: 650px;
 }
-
 .cuddle-hero h1 {
   color: #fff;
 }
-
 .cuddle-hero p {
   color: #f2e9dc;
 }
-
 @media (max-width: 699px) {
   .cuddle-hero {
     min-height: 600px;
@@ -252,10 +245,69 @@ async function home(){
     background-position: 55% center;
   }
 }
+/* CUDDLE FULL CAMPAIGN HERO */
+.cuddle-hero {
+  position: relative;
+  display: block;
+  min-height: 0;
+  padding: 0;
+  background: #292725;
+  overflow: hidden;
+}
+.cuddle-hero > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.cuddle-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(20, 18, 16, 0.85),
+    transparent 65%
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+.cuddle-hero::after {
+  display: none;
+}
+.cuddle-hero-content {
+  position: absolute;
+  z-index: 2;
+  left: 6%;
+  right: 6%;
+  bottom: 7%;
+  max-width: 750px;
+}
+.cuddle-hero h1 {
+  font-size: clamp(38px, 7vw, 88px);
+  margin: 12px 0;
+}
+.cuddle-hero p {
+  max-width: 520px;
+}
+@media (max-width: 699px) {
+  .cuddle-hero-content {
+    left: 6%;
+    right: 6%;
+    bottom: 5%;
+  }
+  .cuddle-hero h1 {
+    font-size: clamp(38px, 10vw, 58px);
+  }
+}
 </style>
   <main class="cuddle-home">
     <section class="cuddle-hero">
-      <div class="cuddle-hero-content">
+      <img
+  src="https://raw.githubusercontent.com/boitumelonyathi9-gif/CUDDLE-STORE/refs/heads/main/file_000000009e5082109150cf90f72ff6c7.png"
+  alt="CUDDLE four-model streetwear campaign"
+>
+<div class="cuddle-hero-content">
         <div class="cuddle-kicker">THE CUDDLE EDITORIAL · STREETWEAR</div>
         <h1>BEYOND<br>THE <span>LIMITS.</span></h1>
         <p>Comfort. Confidence. Resilience. Fashion is more than what you wear. It is an expression of who you are.</p>
