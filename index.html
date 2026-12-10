@@ -246,19 +246,26 @@ async function home(){
   }
 }
 /* CUDDLE FULL CAMPAIGN HERO */
+
 .cuddle-hero {
   position: relative;
   display: block;
-  min-height: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  min-height: 600px;
   padding: 0;
-  background: #292725;
+  background: #29221E;
   overflow: hidden;
 }
 .cuddle-hero > img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
   object-fit: contain;
+  object-position: center;
 }
 .cuddle-hero::before {
   content: "";
@@ -304,7 +311,7 @@ async function home(){
   <main class="cuddle-home">
     <section class="cuddle-hero">
       <img
-  src="https://raw.githubusercontent.com/boitumelonyathi9-gif/CUDDLE-STORE/refs/heads/main/file_000000009e5082109150cf90f72ff6c7.png"
+  src="https://raw.githubusercontent.com/boitumelonyathi9-gif/CUDDLE-STORE/main/file_000000009e5082109150cf90f72ff6c7.png"
   alt="CUDDLE four-model streetwear campaign"
 >
 <div class="cuddle-hero-content">
